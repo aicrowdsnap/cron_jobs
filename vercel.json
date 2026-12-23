@@ -7,7 +7,7 @@
     },
     {
       "path": "/api/cloudinary-backup",
-      "schedule": "15 5 * * *",
+      "schedule": "30 5 * * *",
       "headers": {
         "Authorization": "Bearer ${CLOUDINARY_BACKUP_SECRET}"
       }
