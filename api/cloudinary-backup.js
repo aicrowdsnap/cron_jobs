@@ -7,7 +7,16 @@ export default async function handler(req, res) {
   }
 
   const authHeader = req.headers.authorization;
-  if (authHeader !== `Bearer ${process.env.CLOUDINARY_BACKUP_SECRET}`) {
+  const vercelCronHeader = req.headers['x-vercel-cron'];
+  
+  // Allow if: manual trigger with valid Bearer token OR from Vercel Cron
+  const isValidManualTrigger = authHeader === `Bearer ${process.env.CLOUDINARY_BACKUP_SECRET}`;
+  const isFromVercelCron = vercelCronHeader === '1';
+  
+  if (!isValidManualTrigger && !isFromVercelCron) {
+    console.warn('[CLOUDINARY-BACKUP] Blocked unauthorized backup attempt.');
+    console.warn('[CLOUDINARY-BACKUP] Auth header:', authHeader ? 'present' : 'missing');
+    console.warn('[CLOUDINARY-BACKUP] Vercel cron header:', vercelCronHeader);
     return res.status(401).json({
       success: false,
       error: "Unauthorized: Invalid secret token",
