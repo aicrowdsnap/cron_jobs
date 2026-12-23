@@ -7,7 +7,7 @@
     },
     {
       "path": "/api/cloudinary-backup",
-      "schedule": "0 0 * * *"
+      "schedule": "46 9 * * *"
     }
   ]
 }
