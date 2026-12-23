@@ -114,36 +114,37 @@ export async function POST(request: Request) {
       }, { status: 500 });
     }
 
-    const response = await fetch(cloudinaryBackupUrl, {
+    // Fire-and-forget: Start the backup but don't wait for completion
+    // This prevents timeout issues when the backup takes longer than 120 seconds
+    fetch(cloudinaryBackupUrl, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${expectedSecret}`,
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
+      signal: AbortSignal.timeout(290000), // 290 seconds (just under our 300s limit)
+    }).then(async (response) => {
+      const data = await response.json();
+      console.log('[CLOUDINARY-BACKUP] Status:', response.status);
+      console.log('[CLOUDINARY-BACKUP] Response:', data);
+      
+      if (response.ok) {
+        console.log('[CLOUDINARY-BACKUP] ✅ Backup completed successfully');
+      } else {
+        console.error('[CLOUDINARY-BACKUP] ❌ Backup failed:', data);
+      }
+    }).catch((error) => {
+      console.error('[CLOUDINARY-BACKUP] ❌ Error during backup:', error.message);
     });
 
-    const data = await response.json();
-
-    console.log('[CLOUDINARY-BACKUP] Status:', response.status);
-    console.log('[CLOUDINARY-BACKUP] Response:', data);
-
-    if (!response.ok) {
-      return NextResponse.json({
-        success: false,
-        job: 'cloudinary-backup',
-        targetStatus: response.status,
-        targetResponse: data,
-      }, { status: response.status });
-    }
-
+    // Return immediately
     return NextResponse.json({
       success: true,
       job: 'cloudinary-backup',
-      message: 'Cloudinary backup cron executed successfully',
-      executedAt: new Date().toISOString(),
-      targetStatus: response.status,
-      targetResponse: data,
+      message: 'Cloudinary backup cron triggered successfully',
+      triggeredAt: new Date().toISOString(),
+      note: 'Backup is running in background. Check logs for completion status.',
     }, { status: 200 });
 
   } catch (error: any) {
