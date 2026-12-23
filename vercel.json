@@ -3,11 +3,7 @@
   "crons": [
     {
       "path": "/api/backup",
-      "schedule": "30 5 * * *"
-    },
-    {
-      "path": "/api/cloudinary-backup",
-      "schedule": "50 5 * * *"
+      "schedule": "15 6 * * *"
     }
   ]
 }
