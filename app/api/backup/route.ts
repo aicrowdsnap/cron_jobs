@@ -49,12 +49,39 @@ export async function GET(request: Request) {
       console.log('[API] HR app backup completed successfully');
     }
     
+    // Call Cloudinary backup endpoint
+    console.log('[API] Calling Cloudinary backup endpoint...');
+    const cloudinarySecret = process.env.CLOUDINARY_BACKUP_SECRET;
+    const cloudinaryBackupUrl = process.env.CLOUDINARY_BACKUP_URL;
+    
+    let cloudinaryResult = null;
+    if (cloudinarySecret && cloudinaryBackupUrl) {
+      const cloudinaryResponse = await fetch(cloudinaryBackupUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${cloudinarySecret}`,
+          'Content-Type': 'application/json',
+        }
+      });
+      
+      cloudinaryResult = await cloudinaryResponse.json();
+      
+      if (!cloudinaryResponse.ok) {
+        console.error('[API] Cloudinary backup failed:', cloudinaryResult);
+      } else {
+        console.log('[API] Cloudinary backup completed successfully');
+      }
+    } else {
+      console.warn('[API] Cloudinary backup skipped - missing configuration');
+    }
+    
     return NextResponse.json({ 
       success: true, 
       message: 'Database backup completed and uploaded successfully.',
       data: {
         dbBackup: result,
-        hrBackup: hrResult
+        hrBackup: hrResult,
+        cloudinaryBackup: cloudinaryResult
       }
     }, { status: 200 });
     

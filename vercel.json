@@ -4,10 +4,6 @@
     {
       "path": "/api/backup",
       "schedule": "30 5 * * *"
-    },
-    {
-      "path": "/api/cloudinary-backup",
-      "schedule": "10 13 * * *"
     }
   ]
 }
